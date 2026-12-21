@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets: never commit
+.env
+
+# Local data (raw files go to Cloud Storage, not Git)
+data/
+
+# Jupyter autosaves
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/

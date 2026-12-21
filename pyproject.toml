@@ -1,0 +1,17 @@
+[project]
+name = "kitchen-radar"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "MahdhiS", email = "mahdhi.dev@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+kitchen-radar = "kitchen_radar:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
