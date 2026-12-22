@@ -1,7 +1,7 @@
 [project]
 name = "kitchen-radar"
 version = "0.1.0"
-description = "Add your description here"
+description = "Weekly restaurant inspection risk ranking on live NYC data"
 readme = "README.md"
 authors = [
     { name = "MahdhiS", email = "mahdhi.dev@gmail.com" }
