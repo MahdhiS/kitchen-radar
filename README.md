@@ -2,13 +2,15 @@
 
 **Weekly restaurant inspection risk ranking on live NYC data**
 
-> **Status (December 2026):** setup is done, and data profiling of the two sources has started. The data pipeline and the machine learning model are planned. They are not built yet.
+> **Status (December 2026):** setup is done, and the inspections data is profiled. The 311 data is next. The data pipeline and the machine learning model are planned. They are not built yet.
 
 ## The problem
 
 New York City inspects its restaurants and gives each inspection a score. A lower score is better. A score of 0 to 13 is an A, 14 to 27 is a B, and 28 or more is a C [[1]](https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page).
 
 In fiscal year 2026, the city inspected **71.0%** of its restaurants. The target was 100%. The city says the reason is "ongoing staffing constraints" [[2]](https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf).
+
+The data shows the same problem. After a score of 28 or more, the city plans the next initial inspection 3 to 5 months after the re-inspection [[6]](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx). But only **26.2%** of these restaurants had it within one year. About 74% waited longer. This is our own result, from section 5.4 of the [profiling notebook](notebooks/01_profile_inspections.ipynb).
 
 So the question is: **if the city cannot visit every restaurant, which ones should it visit first?**
 
@@ -24,7 +26,7 @@ Three approaches will be compared on the same test data:
 2. **Previous-score rule:** visit the restaurants with the highest previous score first. The city's own schedule uses a similar idea: restaurants with a low score are inspected less often [[3]](https://www.nyc.gov/assets/doh/downloads/pdf/rii/inspection-cycle-and-letter-grading.pdf).
 3. **Our model:** visit the restaurants with the highest predicted risk first.
 
-The main metric is the **capture rate (recall at K)**. K is the number of inspections the city can do in one period. The capture rate is the share of all C-range inspections that are found in the top K of the list.
+The main metric is the **capture rate (recall at K)**. K is the number of initial inspections that the city can do in one week. We measured it from the data: the median of the last 52 weeks is 306.5, so **K = 300**. The capture rate is the share of all C-range inspections that are found in the top K of the list.
 
 The model is useful only if its capture rate is higher than the previous-score rule.
 
@@ -82,3 +84,4 @@ All sources were read in December 2026.
 3. NYC Health Department, *Inspection Cycle Overview*. https://www.nyc.gov/assets/doh/downloads/pdf/rii/inspection-cycle-and-letter-grading.pdf
 4. NYC Open Data, *DOHMH New York City Restaurant Inspection Results*, dataset `43nn-pn8j`. https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j
 5. NYC Open Data, *311 Service Requests from 2020 to Present*, dataset `erm2-nwe9`. https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9
+6. NYC Health Department, *About Restaurant Inspection Data from NYC Open Data* (Word file on the dataset page). https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx
