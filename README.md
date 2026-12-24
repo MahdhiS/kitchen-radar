@@ -2,7 +2,7 @@
 
 **Weekly restaurant inspection risk ranking on live NYC data**
 
-> **Status (December 2026):** setup is done, and the inspections data is profiled. The 311 data is next. The data pipeline and the machine learning model are planned. They are not built yet.
+> **Status (December 2026):** setup is done, and both the inspections data and the 311 data are profiled. The data pipeline and the machine learning model are planned. They are not built yet.
 
 ## The problem
 
@@ -10,7 +10,7 @@ New York City inspects its restaurants and gives each inspection a score. A lowe
 
 In fiscal year 2026, the city inspected **71.0%** of its restaurants. The target was 100%. The city says the reason is "ongoing staffing constraints" [[2]](https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf).
 
-The data shows the same problem. After a score of 28 or more, the city plans the next initial inspection 3 to 5 months after the re-inspection [[6]](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx). But only **26.2%** of these restaurants had it within one year. About 74% waited longer. This is our own result, from section 5.4 of the [profiling notebook](notebooks/01_profile_inspections.ipynb).
+The data shows the same problem. The city visits each restaurant in rounds. The first visit of a round is the **initial inspection**. If the score is 14 or more, there is a second visit, the **re-inspection**. After a score of 28 or more, the city plans to start the next round 3 to 5 months after the re-inspection [[6]](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx). But only **26.2%** of these restaurants had their next initial inspection within one year. About 74% waited longer. This is our own result, from section 5.4 of the [profiling notebook](notebooks/01_profile_inspections.ipynb).
 
 So the question is: **if the city cannot visit every restaurant, which ones should it visit first?**
 
@@ -37,7 +37,7 @@ The model is useful only if its capture rate is higher than the previous-score r
 | DOHMH Restaurant Inspection Results [[4]](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) | One violation at one inspection | Scores, violations and restaurant details |
 | 311 Service Requests, food complaints only [[5]](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) | One complaint | Food complaints about the restaurant's building |
 
-Both datasets are public on NYC Open Data and are read through an API.
+Both datasets are public on NYC Open Data and are read through an API. What we found in the data is in the [data profiling report](docs/data_profiling.md), and every problem is in the [data quality issue log](docs/data_issues.md).
 
 ## Planned architecture
 
@@ -65,7 +65,7 @@ uv run python scripts/fetch_5_rows.py
 ## Roadmap
 
 - [x] Project setup and first API request
-- [ ] Data profiling of the two sources
+- [x] Data profiling of the two sources
 - [ ] Extract raw data to Cloud Storage every week
 - [ ] Load to BigQuery and build staging models with dbt
 - [ ] Build the star schema, with history (SCD Type 2)

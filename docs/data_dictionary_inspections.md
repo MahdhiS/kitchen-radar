@@ -9,7 +9,7 @@ New York City inspects its restaurants to check that the food is safe. The resul
 
 *Source: city document, [dataset page](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j).*
 
-**How to read this page:** each section starts with the facts from the **city documents**, with a link after each fact. After the facts, there is sometimes a short **example**. The people and restaurants in the examples are not real. Some things are not in any document. For these, we write **to be checked in profiling**. We will check them in our notebook first, and then write the answer and the reason here.
+**How to read this page:** each section starts with the facts from the **city documents**, with a link after each fact. After the facts, there is sometimes a short **example**. The people and restaurants in the examples are not real. Some things are not in any document. We checked these in our [profiling notebook](../notebooks/01_profile_inspections.ipynb), and we write **What we found** next to them.
 
 
 ## 1. How a restaurant inspection works
@@ -283,7 +283,7 @@ Noodle House had one inspection, on 1 March. We download the data three times:
 ### What KitchenRadar does
 
 1. **We save a full copy of the data every week,** called a **snapshot**. We never overwrite an old snapshot. The city rewrites the whole table and also deletes rows, so we compare the snapshots to find what changed.
-2. **We use the first score we see for the label.** It shows what the inspector found on that day.
+2. **We use the first score that we see for the label,** the value that our model predicts. It shows what the inspector found on that day.
 
 **One limit:** we have snapshots only from the start of this project. For older inspections, we only have the score that the city shows today, and some of these scores were changed after a hearing.
 

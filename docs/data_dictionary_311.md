@@ -120,7 +120,7 @@ In December 2025, the city changed the names on the website only. It kept the AP
 | `resolution_description` | The message from the city about the complaint | `The NYC Health Department has responded...` |
 | `:updated_at` | When the row was last updated on the website. You only get this column if you ask for it in the API request | `2026-07-03T02:54:36` |
 
-**The dates do not all use the same time zone.** `:updated_at` is in UTC, the standard time of the world. The other dates have no time zone. The documentation says that "you can usually assume they're in the timezone of the publisher", so we assume New York time. The staging layer changes all the dates to the same time zone.
+**The dates do not all use the same time zone.** `:updated_at` is in UTC, the standard time of the world. The other dates have no time zone. The documentation says that "you can usually assume they're in the timezone of the publisher", so we assume New York time. The **staging layer**, the part of our pipeline that cleans the data, changes all the dates to the same time zone.
 
 *Sources: city documents, [311 data dictionary](https://data.cityofnewyork.us/api/views/erm2-nwe9/files/c5cc6926-45bb-4af3-8aab-0ee6a29bcf4d?download=true&filename=311_ServiceRequest_2020-present_DataDictionary_Updated_2025.xlsx) (Excel file), and the documentation of the website, [System Fields](https://dev.socrata.com/docs/system-fields.html) for `:updated_at` and [Floating timestamps](https://dev.socrata.com/docs/datatypes/floating_timestamp.html) for the other dates.*
 
