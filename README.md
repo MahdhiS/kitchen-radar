@@ -14,6 +14,8 @@ The data shows the same problem. The city visits each restaurant in rounds. The 
 
 So the question is: **if the city cannot visit every restaurant, which ones should it visit first?**
 
+The full story, with the evidence, is in [Why this matters](docs/why_this_matters.md).
+
 ## The solution
 
 KitchenRadar will give every restaurant a risk score each week. The risk score is the predicted probability that the restaurant gets 28 or more points at its next routine initial inspection. This is a **binary classification** problem, and the predictions are used for **ranking**.
