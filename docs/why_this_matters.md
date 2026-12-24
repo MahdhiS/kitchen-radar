@@ -16,13 +16,13 @@ In fiscal year 2019, the city came very close to this target. It inspected **99.
 
 ![Table from the 2019 report: 99.5% of restaurants were inspected in fiscal year 2019](images/why_2_inspected_2019.png)
 
-*Source: [Mayor's Management Report 2019, page 158](https://www.nyc.gov/assets/operations/downloads/pdf/mmr2019/dohmh.pdf)*
+*Source: [Mayor's Management Report 2019, Goal 3b](https://www.nyc.gov/assets/operations/downloads/pdf/mmr2019/dohmh.pdf)*
 
 But in fiscal year 2026, it inspected only **71.0%**. The city gives the reason: "ongoing staffing constraints". In other words, there are not enough inspectors.
 
 ![Text and table from the 2026 report: 71.0% of restaurants were inspected, because of ongoing staffing constraints](images/why_3_inspected_2026.png)
 
-*Source: [Mayor's Management Report 2026, page 197](https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf)*
+*Source: [Mayor's Management Report 2026, Goal 3b](https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf)*
 
 **What this means:** about 3 in 10 restaurants were not inspected during that year. This does not mean that they were safe. It means that the city could not visit everyone.
 

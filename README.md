@@ -82,7 +82,7 @@ uv run python scripts/fetch_5_rows.py
 All sources were read in December 2026.
 
 1. NYC Health Department, *Letter Grading for Restaurants*. https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page
-2. City of New York, *Mayor's Management Report*, Fiscal 2026, chapter on the Department of Health and Mental Hygiene, page 193. https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf
+2. City of New York, *Mayor's Management Report*, Fiscal 2026, chapter on the Department of Health and Mental Hygiene, Goal 3b. https://nyc.gov/assets/operations/downloads/pdf/mmr2026/dohmh.pdf
 3. NYC Health Department, *Inspection Cycle Overview*. https://www.nyc.gov/assets/doh/downloads/pdf/rii/inspection-cycle-and-letter-grading.pdf
 4. NYC Open Data, *DOHMH New York City Restaurant Inspection Results*, dataset `43nn-pn8j`. https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j
 5. NYC Open Data, *311 Service Requests from 2020 to Present*, dataset `erm2-nwe9`. https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9
