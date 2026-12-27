@@ -285,7 +285,7 @@ On one day, 26 December 2025, 304,152 of the 372,417 rows were updated together.
 
 ### Example of an incremental load
 
-On Sunday 3 May, we download the complaints. The newest `:updated_at` that we have is **2 May**. We write this date down. It is called the **watermark**: it marks how far we have the data.
+On Sunday 3 May, we download the complaints. The newest `:updated_at` in our saved files is **2 May**. This is called the **watermark**: it marks how far we have the data.
 
 On Sunday 10 May, we ask 311 only for the rows that were updated **after 2 May**:
 
@@ -297,9 +297,21 @@ On Sunday 10 May, we ask 311 only for the rows that were updated **after 2 May**
 
 Then we move the watermark to 7 May, and we do the same next Sunday.
 
-**One safety step:** a row can arrive late. So we go back 3 more days, and ask for everything after 29 April. We may get some rows a second time. That is not a problem, because we keep each version only once.
+### Rows that arrive late
 
-This plan is our own decision.
+A row can appear in the table later than its `:updated_at` says. So we go back 3 more days, and ask for everything since 29 April. This is called a **lookback window**. We may get some rows a second time. That is not a problem, because the staging layer keeps only one copy of each version.
+
+**Are 3 days enough?** We compared our file of 23 December 2026 with the full file of 27 December. 96,775 complaints had not changed since 23 December, so the old file had to have all of them. **0 were missing or older.** This is only one comparison, so we check it again with the next full download.
+
+*Source: our own check, [check_late_rows.py](../scripts/check_late_rows.py).*
+
+### Rows that the city deletes
+
+A deleted complaint just disappears from the table. A weekly file cannot show this, because a complaint without a change is not in the weekly file either. Only a full download can show it.
+
+**Our decision:** after each weekly download, we compare our number of different complaints with the city's number. If they are different, we download everything again. This is called a **full refresh**. One deleted and one missed complaint can hide each other, because then the two numbers are equal. So we also do a full refresh every 28 days.
+
+This plan is our own decision. The code is in [extract_complaints.py](../scripts/extract_complaints.py).
 
 ## 7. Mistakes to avoid
 
@@ -357,6 +369,8 @@ complaint_type in ('Food Establishment', 'Food Poisoning')
 ```
 
 These two types have 97,638 complaints since 2020 (file of 23 December 2026), so we load all the years. (Source: our own check, [311 notebook](../notebooks/02_profile_311.ipynb), section 6)
+
+We filter only the type in the download. The place and the `bbl` are checked later, in the staging layer.
 
 **2. Read the codes as text.** `unique_key`, `bbl` and `incident_zip` look like numbers, but they are codes. We never add them or calculate with them.
 

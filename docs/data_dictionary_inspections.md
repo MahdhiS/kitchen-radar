@@ -158,6 +158,19 @@ The first two digits of the code show the group:
 
 **What we found:** the city rewrites the whole table each time. On 23 December 2026, all 295,976 rows had an update time between 23:15 and 23:21 (UTC) on 22 December, even the oldest inspections. The documentation describes this case: after a full replace, "all of its records will be updated within a short period of time" ([System Fields](https://dev.socrata.com/docs/system-fields)). So `:updated_at` does not show which rows really changed. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
 
+**When does the city rewrite the table?** We checked it on four days. Each time, the rewrite took a few minutes, shortly after 23:00 UTC:
+
+| Checked on | Rows | All rows were updated (UTC) |
+|---|---|---|
+| 20 December 2026 (during planning) | 295,672 | 18 December, 23:05 to 23:11 |
+| 22 December 2026 (during planning) | 296,005 | 21 December, 23:05 to 23:12 |
+| 23 December 2026 | 295,976 | 22 December, 23:15 to 23:21 |
+| 26 December 2026 | 296,214 | 25 December, 23:04 to 23:08 |
+
+*Sources: the first three rows are in our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 6. The last row is the output of [check_update_time.py](../scripts/check_update_time.py).*
+
+**Our decision:** we do not download the table at this time, because it can change while we read it. Four days are not a proof that the time is always the same, so our script also counts the rows before and after the download.
+
 ## 4. The types of visit
 
 The column `inspection_type` has two parts, separated by a slash: **the inspection program / the type of visit**. For example, `Cycle Inspection / Initial Inspection`. (Source: [Restaurant Inspection Data Dictionary](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/ec33d2c8-81f5-499a-a238-0213a38239cd?download=true&filename=RestaurantInspectionDataDictionary_09242018.xlsx))
