@@ -26,4 +26,10 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
 ]
+
+
+# Settings for our tests: pytest also looks in scripts/, so a test can import our scripts
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
