@@ -5,8 +5,8 @@ First run: everything. After that: only the rows that changed.
 import os
 import time
 from datetime import date
-from pathlib import Path
 
+import fsspec
 import pandas as pd
 import requests
 from dotenv import load_dotenv
@@ -17,9 +17,15 @@ URL = "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
 # We only want these two complaint types
 TYPE_FILTER = "complaint_type in ('Food Establishment', 'Food Poisoning')"
 
-# Where we save the files. Full downloads and changes stay apart
-FULL_FOLDER = Path("data/raw/complaints/full")
-CHANGES_FOLDER = Path("data/raw/complaints/changes")
+# Read the settings from our .env file
+load_dotenv()
+
+# Where we save our files. Without a RAW_FOLDER line in .env, we use the laptop
+RAW_FOLDER = os.getenv("RAW_FOLDER", "data/raw")
+
+# Full downloads and changes stay apart
+FULL_FOLDER = f"{RAW_FOLDER}/complaints/full"
+CHANGES_FOLDER = f"{RAW_FOLDER}/complaints/changes"
 
 # How many days we look back before the watermark, for rows that arrive late
 LOOKBACK_DAYS = 3
@@ -153,21 +159,25 @@ def check_columns(table):
 
 def save_table(table, main_folder, today):
     """Save the table in a folder with today's date. A second run on the same day replaces the file."""
-    folder = main_folder / f"date={today}"
-    folder.mkdir(parents=True, exist_ok=True)
-
-    file_path = folder / "complaints.parquet"
-    table.to_parquet(file_path, index=False)
+    file_path = f"{main_folder}/date={today}/complaints.parquet"
+    with fsspec.open(file_path, "wb") as file:
+        table.to_parquet(file, index=False)
     print("Saved:", file_path)
 
 
 def list_dates(main_folder, today):
     """List the dates that we have in this folder, oldest first. Today does not count."""
     dates = []
-    for folder in main_folder.glob("date=*"):
-        folder_date = date.fromisoformat(folder.name.replace("date=", ""))
-        file_path = folder / "complaints.parquet"
-        if folder_date < today and file_path.exists():
+
+    # 1. Find all our files, on the laptop or in Azure
+    file_system, path = fsspec.url_to_fs(main_folder)
+    files = file_system.glob(f"{path}/date=*/complaints.parquet")
+
+    # 2. Take the date out of each path: ".../date=2026-12-27/complaints.parquet"
+    for file_path in files:
+        folder_name = file_path.split("/")[-2]
+        folder_date = date.fromisoformat(folder_name.replace("date=", ""))
+        if folder_date < today:
             dates.append(folder_date)
 
     return sorted(dates)
@@ -178,14 +188,16 @@ def read_our_rows(last_full_date, today):
     columns = ["unique_key", ":updated_at"]
 
     # 1. The last full file
-    full_file = FULL_FOLDER / f"date={last_full_date}" / "complaints.parquet"
-    tables = [pd.read_parquet(full_file, columns=columns)]
+    full_file = f"{FULL_FOLDER}/date={last_full_date}/complaints.parquet"
+    with fsspec.open(full_file, "rb") as file:
+        tables = [pd.read_parquet(file, columns=columns)]
 
     # 2. Every changes file that came after it
     for changes_date in list_dates(CHANGES_FOLDER, today):
         if changes_date > last_full_date:
-            changes_file = CHANGES_FOLDER / f"date={changes_date}" / "complaints.parquet"
-            tables.append(pd.read_parquet(changes_file, columns=columns))
+            changes_file = f"{CHANGES_FOLDER}/date={changes_date}/complaints.parquet"
+            with fsspec.open(changes_file, "rb") as file:
+                tables.append(pd.read_parquet(file, columns=columns))
 
     # 3. Put them under each other
     return pd.concat(tables)
@@ -235,8 +247,8 @@ def run_changes(last_full_date, headers, today):
 
 
 def main():
-    # 1. Read our token from the .env file
-    load_dotenv()
+    # 1. Get our token, and show where we save
+    print("We save to:", RAW_FOLDER)
     token = os.getenv("SOCRATA_APP_TOKEN")
     if not token:
         raise SystemExit("SOCRATA_APP_TOKEN is missing. Add it to your .env file.")

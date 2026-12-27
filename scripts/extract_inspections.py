@@ -2,8 +2,8 @@
 import os
 import time
 from datetime import date
-from pathlib import Path
 
+import fsspec
 import pandas as pd
 import requests
 from dotenv import load_dotenv
@@ -11,8 +11,11 @@ from dotenv import load_dotenv
 # The dataset's web address. "43nn-pn8j" is its ID on NYC Open Data.
 URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json"
 
-# Where we save the files
-RAW_FOLDER = Path("data/raw/inspections")
+# Read the settings from our .env file
+load_dotenv()
+
+# Where we save our files. Without a RAW_FOLDER line in .env, we use the laptop
+RAW_FOLDER = os.getenv("RAW_FOLDER", "data/raw")
 
 # How many rows we take in one page
 PAGE_SIZE = 50000
@@ -27,7 +30,7 @@ TEMPORARY_ERRORS = ["no answer", 202, 408, 429, 500, 502, 503, 504]
 # A normal table has about 296,000 rows, so fewer than this is suspicious
 MIN_ROWS = 250000
 
-# Our project cannot work without these columns 
+# Our project cannot work without these columns
 NEEDED_COLUMNS = [
     "camis", "bbl", "inspection_date", "inspection_type",
     "score", "violation_code", "critical_flag",
@@ -137,17 +140,15 @@ def check_table(table):
 
 def save_table(table):
     """Save the table in a folder with today's date. A second run on the same day replaces the file."""
-    folder = RAW_FOLDER / f"date={date.today()}"
-    folder.mkdir(parents=True, exist_ok=True)
-
-    file_path = folder / "inspections.parquet"
-    table.to_parquet(file_path, index=False)
+    file_path = f"{RAW_FOLDER}/inspections/date={date.today()}/inspections.parquet"
+    with fsspec.open(file_path, "wb") as file:
+        table.to_parquet(file, index=False)
     print("Saved:", file_path)
 
 
 def main():
-    # 1. Read our token from the .env file
-    load_dotenv()
+    # 1. Get our token, and show where we save
+    print("We save to:", RAW_FOLDER)
     token = os.getenv("SOCRATA_APP_TOKEN")
     if not token:
         raise SystemExit("SOCRATA_APP_TOKEN is missing. Add it to your .env file.")
