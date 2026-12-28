@@ -12,7 +12,7 @@ wheels/
 # Secrets: never commit
 .env
 
-# Local data (raw files go to Cloud Storage, not Git)
+# Local data (raw files go to Azure Storage)
 data/
 
 # Jupyter autosaves
