@@ -2,7 +2,7 @@
 
 **Weekly restaurant inspection risk ranking on live NYC data**
 
-> **Status (December 2026):** setup is done, and both the inspections data and the 311 data are profiled. The data pipeline and the machine learning model are planned. They are not built yet.
+> **Status (December 2026):** both datasets are profiled, and the first step of the data pipeline works: two scripts download the data, check it and save it in Azure. We start them by hand for now. The data warehouse, the machine learning model and the dashboard are planned. They are not built yet.
 
 ## The problem
 
@@ -43,7 +43,11 @@ Both datasets are public on NYC Open Data and are read through an API. What we f
 
 ## Planned architecture
 
-![KitchenRadar planned architecture: two APIs, Python, Cloud Storage, BigQuery and dbt, scikit-learn and MLflow, and Looker Studio, orchestrated by Airflow](docs/images/architecture.png)
+![KitchenRadar planned architecture: two APIs, Python, Azure Data Lake Storage, a SQL warehouse and dbt, scikit-learn and MLflow, and Looker Studio, orchestrated by Airflow](docs/images/architecture.png)
+
+The first part, from the two APIs to the raw files in **Azure Data Lake Storage**, is built. [How we get the data](docs/data_extraction.md) explains how it works, and how we check that nothing is missing.
+
+The data warehouse will be a SQL warehouse on Azure. We choose it when we build that step.
 
 Apache Airflow, running in Docker, will orchestrate the full pipeline as one weekly DAG. It will run every Sunday night, so the new list is ready on Monday.
 
@@ -58,18 +62,38 @@ uv sync
 cp .env.example .env
 ```
 
-Add your app token to the `.env` file. Then run this script. It gets 5 rows from the API, to check that the setup works:
+Open the `.env` file and do two things:
+
+1. Add your app token.
+2. Delete the line `RAW_FOLDER`. Then the files are saved on your computer, in `data/raw/`, and you do not need an Azure account.
+
+Then run this script. It gets 5 rows from the API, to check that the setup works:
 
 ```bash
 uv run python scripts/fetch_5_rows.py
 ```
 
+These two scripts download the real data:
+
+```bash
+uv run python scripts/extract_inspections.py
+uv run python scripts/extract_complaints.py
+```
+
+This command runs the tests:
+
+```bash
+uv run pytest
+```
+
+**To save the files in Azure**, put the address of your own container in `RAW_FOLDER`, as in `.env.example`, and sign in with `az login`. Your account needs the role Storage Blob Data Contributor on the container.
+
 ## Roadmap
 
 - [x] Project setup and first API request
 - [x] Data profiling of the two sources
-- [ ] Extract raw data to Cloud Storage every week
-- [ ] Load to BigQuery and build staging models with dbt
+- [x] Extract the raw data to Azure Data Lake Storage
+- [ ] Load it into the data warehouse and build staging models with dbt
 - [ ] Build the star schema, with history (SCD Type 2)
 - [ ] Orchestrate the pipeline with Airflow
 - [ ] Exploratory data analysis (EDA)
