@@ -106,11 +106,11 @@ We plan to build an **end-to-end data system** with three parts:
 
 Behind these three parts, there is a full data platform. This is the **planned architecture**:
 
-![KitchenRadar planned architecture: two APIs, Python, Cloud Storage, BigQuery and dbt, scikit-learn and MLflow, and Looker Studio, orchestrated by Airflow](images/architecture.png)
+![KitchenRadar planned architecture: two APIs, Python, Azure Data Lake Storage, a SQL warehouse and dbt, scikit-learn and MLflow, and Looker Studio, orchestrated by Airflow](images/architecture.png)
 
 - **Apache Airflow** runs every step automatically, every Sunday night.
-- **Cloud Storage** keeps the raw data, and it is never changed.
-- **BigQuery and dbt** clean the data, keep its history (SCD Type 2) and build a **star schema**.
+- **Azure Data Lake Storage** keeps the raw data, and it is never changed.
+- **A SQL warehouse and dbt** clean the data, keep its history (SCD Type 2) and build a **star schema**.
 - **scikit-learn and MLflow** train the models and record every experiment.
 - **Looker Studio** shows the weekly list on a dashboard.
 
