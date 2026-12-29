@@ -1194,6 +1194,8 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "adlfs" },
+    { name = "databricks-sdk" },
+    { name = "databricks-sql-connector" },
     { name = "dbt-core" },
     { name = "dbt-databricks" },
     { name = "fsspec" },
@@ -1212,6 +1214,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "adlfs", specifier = ">=2026.8.0" },
+    { name = "databricks-sdk", specifier = ">=0.157.0" },
+    { name = "databricks-sql-connector", specifier = ">=4.9.0" },
     { name = "dbt-core", specifier = ">=1.12.8" },
     { name = "dbt-databricks", specifier = ">=1.13.2" },
     { name = "fsspec", specifier = ">=2026.9.0" },
