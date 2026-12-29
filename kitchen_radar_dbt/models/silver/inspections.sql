@@ -1,10 +1,11 @@
 -- Clean restaurant inspections. One row = one violation at one inspection
 -- We leave out the city's :id, because it is different even for exact copies
+-- We leave out location, because it repeats latitude and longitude
 select distinct
-        -- The restaurant
+    -- The restaurant
     camis,
-    nullif(dba, 'N/A') as dba,
-    cuisine_description,
+    regexp_replace(nullif(dba, 'N/A'), ' +', ' ') as dba,
+    nullif(cuisine_description, 'Not Listed/Not Applicable') as cuisine_description,
     phone,
 
     -- The address
@@ -13,7 +14,7 @@ select distinct
         when building in ('N/A', '0', '00', '000') then null
         else building
     end as building,
-    nullif(street, 'N/A') as street,
+    regexp_replace(nullif(street, 'N/A'), ' +', ' ') as street,
     zipcode,
     nullif(try_cast(latitude as double), 0) as latitude,
     nullif(try_cast(longitude as double), 0) as longitude,
@@ -43,7 +44,7 @@ select distinct
 
     -- The violation
     violation_code,
-    violation_description,
+    regexp_replace(violation_description, ' +', ' ') as violation_description,
     critical_flag,
 
     -- When the data is from

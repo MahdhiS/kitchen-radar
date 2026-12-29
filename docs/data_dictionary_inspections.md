@@ -80,6 +80,8 @@ Taco Shop has four rows but only two inspections. Its first inspection has 30 po
 
 **What we found:** every `camis` has 8 digits. The city's [dataset page](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) says "10-digit integer", but this is not true in the data. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
 
+**What we found:** in `cuisine_description`, 56 rows have the text `Not Listed/Not Applicable`. It means that the type of food is missing, so our pipeline changes it to empty. We keep the value `Other`, because it is a real answer. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 4.3, December 2026)
+
 ### The address
 
 | Column | What it tells you | Example |
@@ -99,6 +101,10 @@ Taco Shop has four rows but only two inspections. Its first inspection has 30 po
 
 **What we found:** the building number is `0`, `00` or `000` in 334 rows (80 restaurants). A house number cannot be 0, so we think that these values mean "missing". The city does not explain them. Our pipeline changes them to empty and keeps the restaurants. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 4.5, December 2026)
 
+**What we found:** some texts have extra spaces between the words, for example `EAST   14 STREET`. They are in `street` (39,352 rows), `violation_description` (2,816 rows) and `dba` (377 rows). A computer reads the same name with one space and with three spaces as two different names, so our pipeline changes several spaces to one space. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 4.3, December 2026)
+
+**Our decision:** the clean table does not have the column `location`, because it repeats `latitude` and `longitude`.
+
 ### The area codes
 
 The city uses these codes to describe the same address in different ways. In this project, the important one is `bbl`.
@@ -112,7 +118,7 @@ The city uses these codes to describe the same address in different ways. In thi
 | `census_tract` | A small area used to count the population | `017900` |
 | `nta` | The neighborhood (Neighborhood Tabulation Area). It is a group of census tracts | `QN31` |
 
-*Source for the area codes: NYC Department of City Planning: [PLUTO Data Dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf), [Geosupport User Guide](https://nycplanning.github.io/Geosupport-UPG/appendices/appendix03/) and [Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd).*
+*Source for the area codes: NYC Department of City Planning: [PLUTO Data Dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf), [Geosupport User Guide](https://nycplanning.github.io/Geosupport-UPG/appendices/appendix03/) and [Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/8ius-dhrr).*
 
 **What we found:** 604 of 31,519 restaurants (1.9%) have a `bbl` with only one digit, the borough code. The block and lot are missing, so our pipeline treats these values as empty. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
 
@@ -338,7 +344,7 @@ We read all of them in December 2026.
 | [NYC Health Code, Chapter 23](https://www.nyc.gov/assets/doh/downloads/pdf/about/healthcode/health-code-chapter23.pdf) | The points, the grades and the violation codes |
 | [PLUTO Data Dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf), NYC Department of City Planning | `bbl`, `community_board`, `council_district` |
 | [Geosupport User Guide, Appendix 3](https://nycplanning.github.io/Geosupport-UPG/appendices/appendix03/), NYC Department of City Planning | `bin`, `census_tract` |
-| [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd), NYC Department of City Planning | `nta` |
+| [2010 Census Tract to Neighborhood Tabulation Area table](https://data.cityofnewyork.us/d/8ius-dhrr), NYC Department of City Planning | `nta` |
 | [Operating a Restaurant](https://www.nyc.gov/site/doh/business/food-operators/operating-a-restaurant.page), NYC Health Department | Inspections are unannounced, at least once a year |
 | [Food Service Establishment Permit](https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit), NYC Business | The permit |
 | [Settling Violations](https://www.nyc.gov/site/doh/business/violations.page), NYC Health Department | What an owner can do after an inspection |

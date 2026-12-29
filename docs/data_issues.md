@@ -40,13 +40,15 @@ We have no problem under accuracy or timeliness yet. To test accuracy, we would 
 
 ## Restaurant inspections
 
+**Inspected restaurants:** in some rows, we counted only the restaurants that have at least one real inspection. The table also has 4,153 restaurants that are not inspected yet (I-07). Our pipeline cleans all of them, so it changes more rows than the number in this table.
+
 | ID | Problem | Dimension | How many | What we do | Fixed in | Found in | Status |
 |---|---|---|---|---|---|---|---|
 | I-01 | **Exact duplicates:** two rows are the same in every column | Uniqueness | 225 of 296,005 rows | Keep one of each | Staging | N1, 3.3 | Open |
 | I-02 | **Invalid format:** `bbl` has only the borough code (1 digit, but it should have 10) | Validity | 4,146 rows, 604 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 3.4 | Open |
-| I-03 | **Missing values:** some location columns are empty | Completeness | For example, `bbl` in 1,480 rows and `zipcode` in 2,935 rows | Keep them empty. Keep the restaurant | None | N1, 4.1 | Recorded |
-| I-04 | **Sentinel value:** the borough is `0` | Completeness | 194 rows, 21 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.3 | Open |
-| I-05 | **Sentinel value:** the latitude and longitude are `0` | Completeness | 354 restaurants | Change them to empty | Staging | N1, 4.5 | Open |
+| I-03 | **Missing values:** some location columns are empty | Completeness | For example, `bbl` in 1,480 rows and `zipcode` in 2,935 rows, only inspected restaurants | Keep them empty. Keep the restaurant | None | N1, 4.1 | Recorded |
+| I-04 | **Sentinel value:** the borough is `0` | Completeness | 194 rows, 21 inspected restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.3 | Open |
+| I-05 | **Sentinel value:** the latitude and longitude are `0` | Completeness | 354 inspected restaurants | Change them to empty | Staging | N1, 4.5 | Open |
 | I-06 | **Sentinel value:** a missing value is written as the text `N/A` | Completeness | `dba` (the restaurant name) 2 rows, `building` 64, `street` 61 | Change it to empty | Staging | N1, 4.4 | Open |
 | I-07 | **Sentinel value:** the date `1900-01-01` means "not inspected yet" | Completeness | 4,153 rows, 4,153 restaurants | Do not count these rows as inspections. Keep them in the raw data, because they show new restaurants | Marts | N1, 3.2 | Open |
 | I-08 | **Conflicting values:** the score is too low. A critical violation (a serious problem) gives at least 5 points, but the score is below 5 ([source](https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf)) | Consistency | 56 of 46,791 initial inspections | Do not use them for the label (the value that the model predicts) | Marts | N1, 4.8 | Open |
@@ -61,6 +63,9 @@ We have no problem under accuracy or timeliness yet. To test accuracy, we would 
 | I-17 | **Sentinel value:** `bbl` has 10 digits, but only the borough is filled. The block and the lot are zeros, for example `1000000000`. The format is right, so the test for I-02 does not find it | Completeness | 25 rows, 6 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
 | I-18 | **Sentinel value:** `bin` (the building ID) has only the borough, for example `1000000`. The city calls it a "million BIN". It means that there is no building ID ([source](https://a030-goat.nyc.gov/GOAT/Glossary)) | Completeness | 1,888 rows, 380 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
 | I-19 | **Sentinel value:** the building number is `0`, `00` or `000` | Completeness | 334 rows, 80 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
+| I-20 | **Sentinel value:** a missing type of food is written as `Not Listed/Not Applicable` in `cuisine_description` | Completeness | 56 rows | Change it to empty. Keep the restaurant. We keep the value `Other`, because it is a real answer | Staging | N1, 4.3 | Open |
+| I-21 | **Extra spaces:** some texts have two or more spaces between the words, for example `EAST   14 STREET`. So the same name can look like two different names | Consistency | `street` 39,352 rows, `violation_description` 2,816, `dba` 377 | Change several spaces to one space | Staging | N1, 4.3 | Open |
+| I-22 | **Different spellings:** the same kind of street name is written in two ways, for example `7 AVENUE` and `SEVENTH AVENUE` | Consistency | Not counted. We saw it in a random sample | Nothing. We only show the street, and we do not use it to join or to group | None | N1, 4.3 | Recorded |
 
 ## 311 food complaints
 
