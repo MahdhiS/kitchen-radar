@@ -20,3 +20,7 @@ data/
 
 # Editor settings
 .vscode/
+
+
+# dbt logs
+logs/

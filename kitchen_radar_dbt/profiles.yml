@@ -1,0 +1,23 @@
+kitchen_radar_dbt:
+  target: dev
+
+  outputs:
+    # The place where we try things
+    dev:
+      type: databricks
+      catalog: kitchen_radar_dev
+      schema: silver
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+
+    # The real tables
+    prod:
+      type: databricks
+      catalog: kitchen_radar
+      schema: silver
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
