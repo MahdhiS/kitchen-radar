@@ -1,0 +1,7 @@
+# The tables that dbt reads but does not build. Our Python scripts fill them
+sources:
+  - name: bronze
+    database: kitchen_radar
+    schema: bronze
+    tables:
+      - name: inspections

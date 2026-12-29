@@ -58,6 +58,9 @@ We have no problem under accuracy or timeliness yet. To test accuracy, we would 
 | I-14 | **Wrong documentation:** the city's page says that `camis` (the restaurant ID) has 10 digits, but it has 8 | - | All 296,005 rows | Expect 8 digits in our tests | Staging tests | N1, 3.4 | Open |
 | I-15 | **Undocumented values:** the data has the violation groups 28 and 99, but the city's documents do not explain them | - | 3,804 rows and 1 row | We added them to our dictionary | None | N1, 4.6 | Recorded |
 | I-16 | **Undocumented values:** the data has three inspection programs that the city's documents do not explain: Administrative Miscellaneous, Sodium Warning and Accelerated Inspection Program | - | 3 programs | We added them to our dictionary. We do not predict them | None | N1, 4.3 | Recorded |
+| I-17 | **Sentinel value:** `bbl` has 10 digits, but only the borough is filled. The block and the lot are zeros, for example `1000000000`. The format is right, so the test for I-02 does not find it | Completeness | 25 rows, 6 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
+| I-18 | **Sentinel value:** `bin` (the building ID) has only the borough, for example `1000000`. The city calls it a "million BIN". It means that there is no building ID ([source](https://a030-goat.nyc.gov/GOAT/Glossary)) | Completeness | 1,888 rows, 380 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
+| I-19 | **Sentinel value:** the building number is `0`, `00` or `000` | Completeness | 334 rows, 80 restaurants | Change it to empty. Keep the restaurant | Staging | N1, 4.5 | Open |
 
 ## 311 food complaints
 

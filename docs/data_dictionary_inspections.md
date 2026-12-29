@@ -97,6 +97,8 @@ Taco Shop has four rows but only two inspections. Its first inspection has 30 po
 
 **What we found:** two more values mean "missing". The position is `0`, `0` for 354 inspected restaurants. The text `N/A` is in `dba` (2 rows), `building` (64 rows) and `street` (61 rows). Our pipeline changes both to empty. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
 
+**What we found:** the building number is `0`, `00` or `000` in 334 rows (80 restaurants). A house number cannot be 0, so we think that these values mean "missing". The city does not explain them. Our pipeline changes them to empty and keeps the restaurants. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 4.5, December 2026)
+
 ### The area codes
 
 The city uses these codes to describe the same address in different ways. In this project, the important one is `bbl`.
@@ -113,6 +115,15 @@ The city uses these codes to describe the same address in different ways. In thi
 *Source for the area codes: NYC Department of City Planning: [PLUTO Data Dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf), [Geosupport User Guide](https://nycplanning.github.io/Geosupport-UPG/appendices/appendix03/) and [Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd).*
 
 **What we found:** 604 of 31,519 restaurants (1.9%) have a `bbl` with only one digit, the borough code. The block and lot are missing, so our pipeline treats these values as empty. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
+
+**What we found:** two codes can have the right number of digits and still be empty. Only the borough is filled, and the rest is zeros:
+
+| Column | Example | How many |
+|---|---|---|
+| `bbl` | `1000000000` | 25 rows, 6 restaurants |
+| `bin` | `1000000` | 1,888 rows, 380 restaurants |
+
+For `bin`, the city calls such a number a "million BIN". It means that there is no building ID ([city glossary](https://a030-goat.nyc.gov/GOAT/Glossary)). Our pipeline changes both to empty. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), section 4.5, December 2026)
 
 ### The inspection
 
