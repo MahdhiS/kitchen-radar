@@ -1,0 +1,59 @@
+# The tests of the silver tables
+# error = stop, warn = only tell us
+
+models:
+  - name: inspections
+    columns:
+
+      # Without these two, we do not know who was inspected and when
+      - name: camis
+        data_tests:
+          - not_null
+
+      - name: inspection_date
+        data_tests:
+          - not_null
+
+      # New values: not an error, but we want to know about them
+      # We test only the columns with a short and fixed list of values. We do not test:
+      # - inspection_type: 36 combinations, and a new one is normal. The test
+      #   initial_inspections_exist protects the one that we predict
+      # - cuisine_description: 90 values, and a new type of food is normal
+      # - violation_code, violation_description: the city can change its rules
+      # - dba, building, street: every new restaurant brings new values
+      - name: boro
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island']
+              config:
+                severity: warn
+
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['A', 'B', 'C', 'N', 'P', 'Z']
+              config:
+                severity: warn
+
+      - name: critical_flag
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Critical', 'Not Critical', 'Not Applicable']
+              config:
+                severity: warn
+
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Violations were cited in the following area(s).'
+                  - 'No violations were recorded at the time of this inspection.'
+                  - 'Establishment Closed by DOHMH. Violations were cited in the following area(s) and those requiring immediate action were addressed.'
+                  - 'Establishment re-opened by DOHMH.'
+                  - 'Establishment re-closed by DOHMH.'
+              config:
+                severity: warn
