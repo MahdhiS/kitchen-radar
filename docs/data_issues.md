@@ -66,6 +66,7 @@ We have no problem under accuracy or timeliness yet. To test accuracy, we would 
 | I-20 | **Sentinel value:** a missing type of food is written as `Not Listed/Not Applicable` in `cuisine_description` | Completeness | 56 rows | Change it to empty. Keep the restaurant. We keep the value `Other`, because it is a real answer | Staging | N1, 4.3 | Fixed |
 | I-21 | **Extra spaces:** some texts have two or more spaces between the words, for example `EAST   14 STREET`. So the same name can look like two different names | Consistency | `street` 39,352 rows, `violation_description` 2,816, `dba` 377 | Change several spaces to one space | Staging | N1, 4.3 | Fixed |
 | I-22 | **Different spellings:** the same kind of street name is written in two ways, for example `7 AVENUE` and `SEVENTH AVENUE` | Consistency | Not counted. We saw it in a random sample | Nothing. We only show the street, and we do not use it to join or to group | None | N1, 4.3 | Recorded |
+| I-23 | **Conflicting values:** `action` says that no violations were recorded, but the row has a violation code | Consistency | 193 of 2,973 rows with this action | Nothing. We count violations with `violation_code` and not with `action` | None | N1, 4.3 and 4.6 | Recorded |
 
 ## 311 food complaints
 

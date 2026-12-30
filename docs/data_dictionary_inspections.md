@@ -40,7 +40,7 @@ It depends on the higher score of the two visits:
 
 *Source: city document, [About Restaurant Inspection Data](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx).*
 
-**What we found:** the real times are longer than this plan. We checked 24,663 initial inspections from January 2024 to December 2025. Only 26.2% of the restaurants with 28 points or more had their next initial inspection within one year. For all restaurants, the median time between two initial inspections is 499 days, about 16 months. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
+**What we found:** the real times are longer than this plan. We checked 24,663 initial inspections from January 2024 to December 2025. Only 26.2% of the inspections with 28 points or more were followed by the next initial inspection within one year. For all restaurants, the median time between two initial inspections is 499 days, about 16 months. (Source: our [profiling notebook](../notebooks/01_profile_inspections.ipynb), December 2026)
 
 ## 2. What one row means
 
@@ -342,9 +342,11 @@ We read all of them in December 2026.
 | [About Restaurant Inspection Data](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/0658bb14-1b0a-4fc6-b389-d42ae6e9d3be?download=true&filename=About_NYC_Restaurant_Inspection_Data_on_NYC_OpenData_050222.docx) (Word file), DOHMH | The inspection process, the grades, and how the data changes |
 | [Restaurant Inspection Data Dictionary](https://data.cityofnewyork.us/api/views/43nn-pn8j/files/ec33d2c8-81f5-499a-a238-0213a38239cd?download=true&filename=RestaurantInspectionDataDictionary_09242018.xlsx) (Excel file), DOHMH | The meaning of the columns and their values |
 | [NYC Health Code, Chapter 23](https://www.nyc.gov/assets/doh/downloads/pdf/about/healthcode/health-code-chapter23.pdf) | The points, the grades and the violation codes |
+| [How We Score and Grade](https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf), NYC Health Department | The points of a critical violation |
 | [PLUTO Data Dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf), NYC Department of City Planning | `bbl`, `community_board`, `council_district` |
 | [Geosupport User Guide, Appendix 3](https://nycplanning.github.io/Geosupport-UPG/appendices/appendix03/), NYC Department of City Planning | `bin`, `census_tract` |
 | [2010 Census Tract to Neighborhood Tabulation Area table](https://data.cityofnewyork.us/d/8ius-dhrr), NYC Department of City Planning | `nta` |
+| [City glossary](https://a030-goat.nyc.gov/GOAT/Glossary), NYC Department of City Planning | The "million BIN" |
 | [Operating a Restaurant](https://www.nyc.gov/site/doh/business/food-operators/operating-a-restaurant.page), NYC Health Department | Inspections are unannounced, at least once a year |
 | [Food Service Establishment Permit](https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit), NYC Business | The permit |
 | [Settling Violations](https://www.nyc.gov/site/doh/business/violations.page), NYC Health Department | What an owner can do after an inspection |
