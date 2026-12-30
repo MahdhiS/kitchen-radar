@@ -2,7 +2,7 @@
 
 KitchenRadar uses two public tables from New York City: the restaurant inspections and the 311 food complaints. This page explains how we download them, how we check that nothing is missing, and where we save them.
 
-It is the **E** of our **ELT** pipeline: Extract, Load, Transform. In this step, we save the data **exactly as the city gives it**. We do not clean anything here. All the cleaning comes later, in SQL. If a cleaning rule is wrong, we change the SQL and run it again, because the original data is still there.
+It is the **E** of our **ELT** pipeline: Extract, Load, Transform. In this step, we save the data **exactly as the city gives it**. We do not clean anything here. All the cleaning comes later, in SQL ([how we load, clean and test the data](data_layers.md)). If a cleaning rule is wrong, we change the SQL and run it again, because the original data is still there.
 
 **New here?** The [data profiling report](data_profiling.md) explains the city's words, such as score, initial inspection and re-inspection.
 
@@ -103,7 +103,7 @@ The second rule is important. Without it, the second run would start from the fi
 | Choice | What we use | Why |
 |---|---|---|
 | **File format** | Parquet | It stores the table column by column. Our inspections file has 17.0 MB as Parquet and 169.9 MB as CSV |
-| **Place** | Azure Data Lake Storage, region Japan East | Storage in the cloud, where our data warehouse can read the files later |
+| **Place** | Azure Data Lake Storage, region Japan East | Storage in the cloud, so the files do not depend on one laptop. A script copies the newest inspections file from here [into Databricks](data_layers.md) |
 | **Copies** | Zone-redundant storage (ZRS): the data is copied to at least three zones, and each zone is a separate location | We cannot download an old inspections snapshot again |
 | **Access** | We sign in with our own account. There is no key or password in the code. The account may read and write only where its role allows it | A key in a file can be stolen or shared by accident |
 

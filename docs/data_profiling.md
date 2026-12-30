@@ -147,7 +147,7 @@ When restaurants share a `bbl`, we do not know which one the complaint is about.
 
 ## The most important data quality issues
 
-These are the four biggest problems. We have not fixed them yet. The pipeline will fix them in the **staging layer**, where we clean the data, and in the layers after it. The raw data never changes.
+These are the four biggest problems. The pipeline fixes them in the **silver layer**, where we clean the data, and in the **gold layer** after it ([how the layers work](data_layers.md)). The [data quality issue log](data_issues.md) shows which problems are already fixed. The raw data never changes.
 
 | Problem | Type | How many | What we do |
 |---|---|---|---|
