@@ -14,8 +14,13 @@
 -- Why can a complaint have more than one row in bronze?
 -- - The city changed it. For example, it was In Progress, and now it is Closed
 -- - It is in our lookback window. We always look back 3 days, so we get some complaints again
-
-select
+-- How do we find the newest row?
+-- - partition by: make one group for each complaint
+-- - order by: put the row with the newest :updated_at first
+-- - load_date: if two rows have the same time, put the row from the newer file first
+-- - row_number: give the first row of each group the number 1
+with numbered as (
+    select
         *,
         row_number() over (
             partition by unique_key
@@ -43,7 +48,7 @@ select
     try_cast(latitude as double) as latitude,
     try_cast(longitude as double) as longitude,
 
-    -- The dates. They are in New York time
+    -- The dates, in New York time
     try_cast(created_date as timestamp) as created_date,
     try_cast(closed_date as timestamp) as closed_date,
 
@@ -51,7 +56,7 @@ select
     status,
     resolution_description,
 
-    -- When the data is from. :updated_at is in UTC, so we change it to New York time too
+    -- When the data is from. The city sends :updated_at in UTC, so we change it to New York time
     from_utc_timestamp(try_cast(`:updated_at` as timestamp), 'America/New_York') as updated_at,
     load_date
 
