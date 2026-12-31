@@ -2,7 +2,7 @@
 
 **Weekly restaurant inspection risk ranking on live NYC data**
 
-> **Status (December 2026):** both datasets are profiled, and two scripts download the data, check it and save it in Azure. The restaurant inspections are also in Databricks, where dbt cleans and tests them. The 311 complaints are next. We start every step by hand for now. The star schema, the machine learning model and the dashboard are planned. They are not built yet.
+> **Status (December 2026):** both datasets are profiled, and two scripts download the data, check it and save it in Azure. Both datasets are also in Databricks, where dbt cleans and tests them. We start every step by hand for now. The star schema, the machine learning model and the dashboard are planned. They are not built yet.
 
 ## The problem
 
@@ -47,7 +47,7 @@ Both datasets are public on NYC Open Data and are read through an API. What we f
 
 The first part, from the two APIs to the raw files in **Azure Data Lake Storage**, is built. [How we get the data](docs/data_extraction.md) explains how it works, and how we check that nothing is missing.
 
-The second part is built for the restaurant inspections. The tables are in **Databricks** (Free Edition), in the layers **bronze**, **silver** and **gold**. dbt builds silver and runs 17 tests. Gold is planned. [How we load, clean and test the data](docs/data_layers.md) explains it, and the [runbook](docs/runbook.md) says what to do when something fails.
+The second part puts the data into tables in **Databricks** (Free Edition), in the layers **bronze**, **silver** and **gold**. Bronze and silver are built for both datasets, and dbt runs 26 tests on silver. Gold is planned. [How we load, clean and test the data](docs/data_layers.md) explains it.
 
 Apache Airflow, running in Docker, will orchestrate the full pipeline as one weekly DAG. It will run every Sunday night, so the new list is ready on Monday.
 
@@ -88,7 +88,7 @@ uv run pytest
 
 **To save the files in Azure**, put the address of your own container in `RAW_FOLDER`, as in `.env.example`, and sign in with `az login`. Your account needs the role Storage Blob Data Contributor on the container.
 
-### Load and clean the inspections in Databricks
+### Load and clean the data in Databricks
 
 You need a free account for [Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition).
 
@@ -103,10 +103,11 @@ create volume if not exists kitchen_radar.bronze.files;
 3. Create a [personal access token](https://docs.databricks.com/aws/en/dev-tools/auth/pat) with the scopes `sql` and `files`.
 4. Fill in the three lines that start with `DATABRICKS` in your `.env` file.
 
-Then load the newest file, and build and test silver in dev:
+Then load both datasets, and build and test silver in dev:
 
 ```bash
 uv run python scripts/load_inspections.py
+uv run python scripts/load_complaints.py
 cd kitchen_radar_dbt
 uv run dbt build
 ```
@@ -118,7 +119,7 @@ uv run dbt build
 - [x] Project setup and first API request
 - [x] Data profiling of the two sources
 - [x] Extract the raw data to Azure Data Lake Storage
-- [ ] Load it into Databricks, clean it and test it with dbt (the inspections are done, the complaints are next)
+- [x] Load it into Databricks, clean it and test it with dbt
 - [ ] Build the star schema, with history (SCD Type 2)
 - [ ] Orchestrate the pipeline with Airflow
 - [ ] Exploratory data analysis (EDA)

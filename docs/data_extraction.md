@@ -51,7 +51,7 @@ Every download has its own folder with the date.
 
 **Example from 28 December 2026.** The watermark was 26 December, so the script asked for everything updated since 23 December. It got 1,063 rows. Only 28 of them were new complaints. We already had the other 1,035: the city updated them again, or they were inside the 3 days.
 
-So the same complaint can be in more than one file. The cleaning step will keep only the newest version. This is called **deduplication**.
+So the same complaint can be in more than one file. The [cleaning step](data_layers.md#the-complaints-keep-only-the-newest-version) keeps only the newest version. This is called **deduplication**.
 
 **Why 3 days?** We compared an old file with a newer full download. 96,775 complaints had to be in the old file, and all of them were there: 0 rows were late. This is only one test, so we keep 3 days and test again.
 
@@ -103,7 +103,7 @@ The second rule is important. Without it, the second run would start from the fi
 | Choice | What we use | Why |
 |---|---|---|
 | **File format** | Parquet | It stores the table column by column. Our inspections file has 17.0 MB as Parquet and 169.9 MB as CSV |
-| **Place** | Azure Data Lake Storage, region Japan East | Storage in the cloud, so the files do not depend on one laptop. A script copies the newest inspections file from here [into Databricks](data_layers.md) |
+| **Place** | Azure Data Lake Storage, region Japan East | Storage in the cloud, so the files do not depend on one laptop. Two scripts copy the files from here [into Databricks](data_layers.md) |
 | **Copies** | Zone-redundant storage (ZRS): the data is copied to at least three zones, and each zone is a separate location | We cannot download an old inspections snapshot again |
 | **Access** | We sign in with our own account. There is no key or password in the code. The account may read and write only where its role allows it | A key in a file can be stolen or shared by accident |
 

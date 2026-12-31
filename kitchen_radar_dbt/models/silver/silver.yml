@@ -57,3 +57,32 @@ models:
                   - 'Establishment re-closed by DOHMH.'
               config:
                 severity: warn
+
+  - name: complaints
+    columns:
+
+      # unique_key is our primary key: every complaint has one, and it is in the table only once
+      # If a complaint is in the table twice, we count it twice. So we stop
+      - name: unique_key
+        data_tests:
+          - unique
+          - not_null
+
+      # Every complaint must have a date. A few empty dates only warn us
+      # A normal week has about 360 new complaints (the median, notebook 2, section 6)
+      # So more than 360 empty dates is like losing a whole week, and we stop
+      - name: created_date
+        data_tests:
+          - not_null:
+              config:
+                warn_if: '>0'
+                error_if: '>360'
+
+      # A new status is not an error, but we want to know about it
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Closed', 'In Progress', 'Unspecified']
+              config:
+                severity: warn

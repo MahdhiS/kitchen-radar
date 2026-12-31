@@ -82,7 +82,7 @@ The table has 44 columns, because 311 is used for every kind of problem in the c
 | `created_date` | When the customer sent the complaint | `2026-05-03T13:20:00` |
 | `complaint_type` | The main topic | `Food Establishment` |
 | `descriptor` | More detail about the topic | `Rodents/Insects/Garbage` |
-| `descriptor_2` | A third level of detail. It is not always there | `Rodent Infestation` |
+| `descriptor_2` | A third level of detail. It is not always there. Sometimes the city writes the text `N/A`, and we change it to empty | `Rodent Infestation` |
 | `location_type` | The type of place | `Restaurant/Bar/Deli/Bakery` |
 | `open_data_channel_type` | How the customer sent it: `PHONE`, `ONLINE` or `MOBILE` | `ONLINE` |
 
@@ -115,12 +115,12 @@ In December 2025, the city changed the names on the website only. It kept the AP
 
 | Column | What it tells you | Example |
 |---|---|---|
-| `status` | Is the city still working on it? | `In Progress` or `Closed` |
+| `status` | Is the city still working on it? A few complaints have the value `Unspecified` | `In Progress` or `Closed` |
 | `closed_date` | When the complaint was closed. It is empty if the complaint is still open | `2026-07-02T18:05:13` |
 | `resolution_description` | The message from the city about the complaint | `The NYC Health Department has responded...` |
 | `:updated_at` | When the row was last updated on the website. You only get this column if you ask for it in the API request | `2026-07-03T02:54:36` |
 
-**The dates do not all use the same time zone.** `:updated_at` is in UTC, the standard time of the world. The other dates have no time zone. The documentation says that "you can usually assume they're in the timezone of the publisher", so we assume New York time. The **staging layer**, the part of our pipeline that cleans the data, changes all the dates to the same time zone.
+**The dates do not all use the same time zone.** `:updated_at` is in UTC, the standard time of the world. The other dates have no time zone. The documentation says that "you can usually assume they're in the timezone of the publisher", so we assume New York time. The **silver layer**, the part of our pipeline that cleans the data, changes `:updated_at` to New York time too. There, the column is called `updated_at`.
 
 *Sources: city documents, [311 data dictionary](https://data.cityofnewyork.us/api/views/erm2-nwe9/files/c5cc6926-45bb-4af3-8aab-0ee6a29bcf4d?download=true&filename=311_ServiceRequest_2020-present_DataDictionary_Updated_2025.xlsx) (Excel file), and the documentation of the website, [System Fields](https://dev.socrata.com/docs/system-fields.html) for `:updated_at` and [Floating timestamps](https://dev.socrata.com/docs/datatypes/floating_timestamp.html) for the other dates.*
 
@@ -163,16 +163,17 @@ The first three groups are only for other kinds of problems.
 | `vehicle_type`, `taxi_company_borough`, `taxi_pick_up_location` | "If the incident is identified as a taxi" | No. They are about taxis |
 | `bridge_highway_name`, `bridge_highway_direction`, `road_ramp`, `bridge_highway_segment` | "If the incident is identified as a Bridge/Highway" | No. They are about bridges and highways |
 | `park_facility_name`, `park_borough` | "If the incident location is a Parks Dept facility" | No. They are about parks |
-| `facility_type` | "the type of city facility associated to the SR" | No. It is empty in all rows of our four types (checked in profiling) |
+| `facility_type` | "the type of city facility associated to the SR" | No. It has only empty cells and the text `N/A` in our four types (checked in profiling) |
 | `due_date` | "Date when responding agency is expected to update the SR" | No. It is empty in all rows of our four types (checked in profiling) |
 | `agency`, `agency_name` | The "responding City Government Agency" | No. The city lists our types under the Health Department |
 | `resolution_action_updated_date` | "Date when responding agency last updated the SR" | No. We use `:updated_at` to find the changes |
 | `cross_street_1`, `cross_street_2`, `intersection_street_1`, `intersection_street_2`, `street_name`, `city`, `landmark`, `location`, `x_coordinate_state_plane`, `y_coordinate_state_plane` | The place of the complaint, in other forms | No. We use the `bbl` to find the restaurant |
 | `community_board`, `council_district`, `police_precinct` | The area of the complaint | Not now. The inspections data already has the borough of each restaurant |
+| `:id` | The ID that the website gives to the row. You only get it if you ask for it | No. Our primary key is `unique_key` |
 
 *SR* means service request, the city's name for a complaint.
 
-We still save **all** columns in the raw layer. If we need one of them later, it is there.
+We still save **all** columns in the raw files and in bronze. Silver leaves these columns out. If we need one of them later, it is there.
 
 *Sources: the words in quotes are from a city document, the column descriptions on the [dataset page](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9). The same columns are explained in the [311 data dictionary](https://data.cityofnewyork.us/api/views/erm2-nwe9/files/c5cc6926-45bb-4af3-8aab-0ee6a29bcf4d?download=true&filename=311_ServiceRequest_2020-present_DataDictionary_Updated_2025.xlsx) (Excel file). The last column of the table is our own plan.*
 
@@ -186,8 +187,8 @@ We still save **all** columns in the raw layer. If we need one of them later, it
 
 | Question | Result | What we do |
 |---|---|---|
-| Is the `bbl` missing? | It is empty in 20,710 complaints (5.6%) | We do not fill it. We drop these complaints in the staging layer, because we cannot connect them to a restaurant |
-| Is the format right? | All the other values have 10 digits, but 47 of them are `0000000000`. This is a **sentinel value**: it looks filled, but it means "missing" | The staging layer changes it to empty |
+| Is the `bbl` missing? | It is empty in 20,710 complaints (5.6%) | We do not fill it. The complaints stay in the silver layer, but we cannot connect them to a restaurant. So they are left out when we join the two tables |
+| Is the format right? | All the other values have 10 digits, but 47 of them are `0000000000`. This is a **sentinel value**: it looks filled, but it means "missing" | The silver layer changes it to empty |
 | Is it the right place? | The first digit of the `bbl` and the column `borough` agree in 99.92% of the complaints. The biggest groups that differ are Marble Hill and Rikers Island. By law, they belong to another borough than people think | We trust the `bbl` more than `borough` |
 
 **Why is the `bbl` missing?** It depends on `address_type`. A street corner is not on one piece of land, so it has no `bbl`.
@@ -299,7 +300,7 @@ Then we move the watermark to 7 May, and we do the same next Sunday.
 
 ### Rows that arrive late
 
-A row can appear in the table later than its `:updated_at` says. So we go back 3 more days, and ask for everything since 29 April. This is called a **lookback window**. We may get some rows a second time. That is not a problem, because the staging layer keeps only one copy of each version.
+A row can appear in the table later than its `:updated_at` says. So we go back 3 more days, and ask for everything since 29 April. This is called a **lookback window**. We may get some rows a second time. That is not a problem, because the silver layer keeps only the newest version of each complaint. This is called **deduplication**, and [this page](data_layers.md#the-complaints-keep-only-the-newest-version) shows how it works.
 
 **Are 3 days enough?** We compared our file of 23 December 2026 with the full file of 27 December. 96,775 complaints had not changed since 23 December, so the old file had to have all of them. **0 were missing or older.** This is only one comparison, so we check it again with the next full download.
 
@@ -321,7 +322,7 @@ This plan is our own decision. The code is in [extract_complaints.py](../scripts
 | **..."Closed" means that the problem was real, or that it is fixed** | It only means that the city finished its work | We do not use "Closed" as a result |
 | **...more complaints always means a dirtier restaurant** | A place with 1,000 customers a day can get more complaints than a small one, even if it is cleaner | We remember this when we read the results |
 | **...every complaint is about a restaurant** | Some are about food carts, school cafeterias or street fairs | In profiling, 90.0% of `Food Establishment` and 77.7% of `Food Poisoning` have the `location_type` `Restaurant/Bar/Deli/Bakery`. We use only these, and only if we can join them to a restaurant |
-| **...every complaint has a `bbl`** | 20,710 of the 372,417 complaints (5.6%) have no `bbl`, and 47 more have only zeros | We drop them in the staging layer, because we cannot connect them to a restaurant. The raw data keeps them. Section 4 explains why the `bbl` is missing |
+| **...every complaint has a `bbl`** | 20,710 of the 372,417 complaints (5.6%) have no `bbl`, and 47 more have only zeros | We cannot connect them to a restaurant, so they are left out when we join the two tables. Silver still has them. Section 4 explains why the `bbl` is missing |
 | **...we can use all the complaints for a prediction** | On 12 August, we do not know the complaints of 20 August. If the model uses them, it sees the future. This is called **data leakage** | We use only the complaints from **before** the inspection |
 
 *Sources:*
@@ -370,7 +371,7 @@ complaint_type in ('Food Establishment', 'Food Poisoning')
 
 These two types have 97,638 complaints since 2020 (file of 23 December 2026), so we load all the years. (Source: our own check, [311 notebook](../notebooks/02_profile_311.ipynb), section 6)
 
-We filter only the type in the download. The place and the `bbl` are checked later, in the staging layer.
+We filter only the type in the download. The place and the `bbl` come later: the silver layer cleans them, and the gold layer uses only the complaints about restaurants.
 
 **2. Read the codes as text.** `unique_key`, `bbl` and `incident_zip` look like numbers, but they are codes. We never add them or calculate with them.
 
