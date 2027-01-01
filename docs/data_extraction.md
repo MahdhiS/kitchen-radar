@@ -43,11 +43,28 @@ Every download has its own folder with the date.
 
 **Why do we keep every snapshot of the inspections?** The city shows only the table of today. Example: Taco Shop has a score of 30 on Sunday. After a hearing, the city changes it to 25. Next Sunday, the city's table shows only 25, but our old file still shows 30.
 
+### How the full snapshot works
+
+![Extract the inspections: source row count, offset pagination, data reconciliation, data validation, and save. If the counts differ, the script downloads again. If a check fails, it stops and saves nothing](images/extract_inspections.png)
+
+1. **Source row count.** The script asks the city how many rows the table has.
+2. **Offset pagination.** It downloads 50,000 rows at a time. `$limit` says how many rows we take, and `$offset` says how many rows we skip. An empty page means that we have everything.
+3. **Data reconciliation.** It asks the city for the count again. The city's count before, our number of different rows and the city's count after must be the same. If not, it downloads everything again.
+4. **Data validation.** It checks that the table has at least 250,000 rows (**volume check**) and all the columns that we need (**schema check**).
+5. **Save.** It saves one Parquet file in the folder of the date.
+
+**Example from 28 December 2026.** The city had 296,214 rows. The script downloaded 5 pages with 50,000 rows and a last page with 46,214 rows. The next page was empty, so it stopped. All three counts were 296,214.
+
 ### How the incremental load works
+
+![Extract the complaints: the watermark is 26 December and the lookback window is 3 days, so the script downloads all changes since 23 December. Then it saves them and compares the totals. If the totals differ, it does a full refresh](images/extract_complaints.png)
+
+First, the script looks at our last full file. If there is none, or if it is 28 days old or older, it downloads all the complaints. This is a **full refresh**. In all the other weeks, it downloads only the changes:
 
 1. The script reads our own files and finds the newest `:updated_at`. This is the **watermark**: it shows how far we have the data.
 2. It goes back 3 more days, because a row can arrive late. This is the **lookback window**.
-3. It downloads every complaint that was updated since then.
+3. It downloads every complaint that was updated since then, with the same pages and the same count check as the inspections.
+4. It saves the changes, and then it compares our total with the city's total. If they differ, it does a full refresh.
 
 **Example from 28 December 2026.** The watermark was 26 December, so the script asked for everything updated since 23 December. It got 1,063 rows. Only 28 of them were new complaints. We already had the other 1,035: the city updated them again, or they were inside the 3 days.
 
@@ -61,16 +78,31 @@ So the same complaint can be in more than one file. The [cleaning step](data_lay
 
 | What could go wrong? | How we notice it | What the script does |
 |---|---|---|
-| A page is lost, or the table changes during the download | We ask the city for its number of rows before and after. Both numbers must be the same as our number of **different** rows | Downloads again, at most 3 times. Then it stops |
+| A page is lost, or the table changes during the download (a **race condition**) | We ask the city for its number of rows before and after. Both numbers must be the same as our number of **different** rows | Downloads again, at most 3 times. Then it stops |
 | The city's own table is broken and much too small | We expect at least 250,000 inspections and 90,000 complaints. We chose these limits ourselves | Stops |
 | A column that we need is gone | The script has a list of the needed columns | Stops |
-| The city deleted a complaint | After every weekly download, we compare our total with the city's total | Downloads all complaints again. This is a **full refresh** |
+| The city deleted a complaint | After every weekly download, we compare our total with the city's total | Downloads all complaints again (a **full refresh**) |
 
 Comparing our numbers with the numbers of the source is called **data reconciliation**. On 28 December 2026, we had 97,801 different complaints, and the city had 97,801 too.
 
 Equal totals are not a full proof. If the city deleted one complaint and we missed another one, both totals are equal, and we see nothing. So we also do a full refresh **every 28 days**.
 
 **A script saves only after all its checks passed.** A bad download never replaces a good file.
+
+### A known weakness of the incremental load: deleted rows
+
+A changes file shows only the rows that exist and were updated. It cannot tell us that a row is gone. Every incremental load with a watermark has this weakness. Microsoft says the same about its own tool: "Watermark-based incremental copy can't detect rows that are deleted from the source."
+
+![Made-up example in four steps: the city deletes complaint 502, our table still has it and the totals differ, after the full refresh our table is correct again, and the planned snapshot will show that 502 was deleted](images/deleted_complaint.png)
+
+A made-up example: we have the complaints 501, 502 and 503, and then the city deletes 502.
+
+1. **After the weekly changes:** we have 3 complaints, and the city has 2. The totals differ, so we know that something is wrong. We do not know which complaint it is.
+2. **After the full refresh:** the new full file has only 501 and 503, and our table is built again from this file. So our table is correct, but it does not say that 502 was deleted.
+
+**Our decision:** the totals and the full refresh keep our table correct. To know **which** complaint was deleted, we need to compare the new data with the older data. A [dbt snapshot](https://docs.getdbt.com/docs/build/snapshots) will do this. It is planned.
+
+*Source: [Microsoft, incremental copy in Copy job](https://learn.microsoft.com/en-us/fabric/data-factory/incremental-copy-job).*
 
 ### Why the pages need an order
 

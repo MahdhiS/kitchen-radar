@@ -56,9 +56,11 @@ Each dataset has its own load script: [load_inspections.py](../scripts/load_insp
 
 1. They find the files that we need in Azure.
 2. They count the rows in these files.
-3. They copy the rows into Databricks.
+3. They copy the rows into a **volume**, a folder for files in Databricks.
 4. They count the rows of the copy and compare the two numbers. This is called **data reconciliation**.
 5. They replace the bronze table, **only if the two numbers are equal**.
+
+![Load both tables: the scripts choose the files in Azure, copy them to Databricks, compare the row counts, and replace the bronze table. If the counts differ, the script stops and last week's table stays](images/load_bronze.png)
 
 At the end of December 2026, the numbers were equal in all three places (the files, the copy and the table): 296,214 rows for the inspections, and 98,836 rows for the complaints.
 
